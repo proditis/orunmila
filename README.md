@@ -22,6 +22,12 @@ go build orunmila.go
 ```
 
 
+## Getting help
+
+Use `orunmila -help` for the global flags and the list of commands.
+For help with a specific command, put `-help` after its name, for example
+`orunmila info -help`. Both forms work without creating a database.
+
 ## Subcommands
 * **`add`** words from the cli
   ```sh

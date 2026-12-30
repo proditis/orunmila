@@ -37,6 +37,7 @@ func importSubcmd(args []string) {
 
 	log.Println("performing an import on the given files:", importCmd.Args())
 
+	createDbFileifNotExists(*dbPtr)
 	dsn := fmt.Sprintf("file:%s?mode=rw", *dbPtr)
 	db, err := sql.Open("sqlite3", dsn)
 	check(err)

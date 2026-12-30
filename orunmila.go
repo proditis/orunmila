@@ -26,6 +26,10 @@ func main() {
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(), "~~~~~ orunmila word list manager ~~~~~\n\n")
 		fmt.Fprintf(flag.CommandLine.Output(), "Usage of orunmila:\n")
+		fmt.Fprintln(flag.CommandLine.Output(), "  orunmila [flags] <subcommand> [arguments]")
+		fmt.Fprintln(flag.CommandLine.Output(), "  orunmila -help")
+		fmt.Fprintln(flag.CommandLine.Output(), "  orunmila <subcommand> -help")
+		fmt.Fprintln(flag.CommandLine.Output(), "\nFlags")
 		flag.PrintDefaults()
 		fmt.Fprintln(flag.CommandLine.Output(), "\nSubcommands")
 		fmt.Fprintln(flag.CommandLine.Output(), "  add      Add words into the database with optional tags")
@@ -60,8 +64,6 @@ func main() {
 	log.Debugln("[main] using db:", *dbPtr)
 	log.Debugln("[main] debug mode:", *debugPtr)
 
-	createDbFileifNotExists(*dbPtr)
-
 	// poor guy, for now
 	// Words = stringToArray(*wordsPtr)
 
@@ -83,7 +85,7 @@ func main() {
 		flag.Usage()
 		exitCode = 1
 	}
-	if err != nil {
+	if err != nil && err != flag.ErrHelp {
 		exitCode = 2
 	}
 	log.Exit(exitCode)

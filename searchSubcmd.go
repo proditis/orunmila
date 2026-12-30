@@ -32,6 +32,7 @@ func searchSubcmd(args []string) error {
 	if err != nil {
 		return err
 	}
+	createDbFileifNotExists(*dbPtr)
 	dsn := fmt.Sprintf("file:%s?mode=ro", *dbPtr)
 	log.Debugln("[searchSubcmd] using db:", *dbPtr)
 	log.Debugln("[searchSubcmd] using tags:", *tagsPtr)
