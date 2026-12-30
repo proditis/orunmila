@@ -16,6 +16,12 @@ var (
 	debugPtr *bool
 )
 
+func registerMainFlags(fs *flag.FlagSet) (*string, *bool) {
+	db := fs.String("db", getDefaultDBPath(), "the database filename")
+	debug := fs.Bool("debug", false, "enable debug")
+	return db, debug
+}
+
 func main() {
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(), "~~~~~ orunmila word list manager ~~~~~\n\n")
@@ -32,8 +38,7 @@ func main() {
 	exitCode := 0
 	var err error
 
-	dbPtr = flag.String("db", getDefaultDBPath(), "the database filename (default: orunmila.db")
-	debugPtr = flag.Bool("debug", false, "enable debug")
+	dbPtr, debugPtr = registerMainFlags(flag.CommandLine)
 
 	flag.Parse()
 
