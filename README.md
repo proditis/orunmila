@@ -1,108 +1,63 @@
 # Orunmila
-a simple tool to refine and produce lists for your bugbounty and pen-test engagements.
 
-The idea behind it is fairly simple a small sqlite database with each entry associated with tags. This allows for a wide range of use cases but the simplest one can be for managing wordlists.
+Orunmila is a command-line tool for organizing tagged text entries in a local
+SQLite database. An entry can have more than one tag, so there is no need to
+keep a separate copy for each collection.
 
-This provides for a way to later request the entries from a database based on specific tags and use the generated wordlist with you normal tools, be it ffuf, dirbuster etc.
+[Source code](https://github.com/proditis/orunmila) ·
+[Releases](https://github.com/proditis/orunmila/releases) ·
+[Report an issue](https://github.com/proditis/orunmila/issues)
 
+## Installation
 
-## Instalation
+Choose a binary for your platform from the
+[latest release](https://github.com/proditis/orunmila/releases/latest), or
+install from source with Go and a C compiler. The SQLite driver uses cgo.
 
 ```sh
-GO111MODULE=on go install github.com/proditis/orunmila@latest
+CGO_ENABLED=1 go install github.com/proditis/orunmila@latest
 ```
 
-## Building
-NOTE: This is still a really early prototype so not much of a build system into the mix.
+If you are working from a checkout, build the whole package from the repository
+root rather than compiling just the main file:
 
 ```sh
-export CGO_ENABLED=1
-go get github.com/mattn/go-sqlite3
-go get github.com/sirupsen/logrus
-go build orunmila.go
+CGO_ENABLED=1 go build -o orunmila .
 ```
 
+## Find your way around
 
-## Subcommands
-* **`add`** words from the cli
-  ```sh
-  orunmila add -tags a,b,c word1 word2 word3
-  ```
-* **`import`** words from a file
-  ```sh
-  orunmila import -tags a,b,c filename
-  ```
-* **`search`** words
-  ```
-    orunmila search -tags a,b,c filename
-  ```
-* **`vacuum`** database and apply any schema updates
-  ```sh
-  orunmila vacuum a
-  ```
-* **`describe`** a database
-  ```sh
-  orunmila describe My Description for this database
-  ```
-* **`info`** return information about a database
-  ```sh
-  $ orunmila info all
-  [version]: 0.0.0
-  [dbname]: default
-  [description]: My Description for this database
-  ```
-
-## Examples
-* Import words from `lista.txt` and tag as `lista`
-  ```
-  orunmila import -tags lista lista.txt
-  ```
-
-* List words with tag as `lista`
-  ```
-  orunmila search -tags lista
-  ```
-
-* Import words from `listb.txt` and tag as `listb`
-  ```
-  orunmila import -tags listb listb.txt
-  ```
-
-* List words with tag as `listb`
-  ```
-  orunmila search -tags listb
-  ```
-
-* Import words from `lista.txt` and `listb.txt` and tag as `listc`
-  ```
-  orunmila import -tags listc lista.txt listb.txt
-  ```
-
-* List words with tag as `listc` (should return all words)
-  ```
-  orunmila search -tags listc
-  ```
-
-### Drupal example
-Take the following hypothetical scenario, we have a target system that is based on drupal. We have already populated our `orunmila.db` with appropriate words and tags before hand.
-
-Using orunmila we extract the keywords that match our criteria
 ```sh
-orunmila search -tags drupal,dir,nginx,php >drupal_words.txt
-ffuf -w drupal_words.txt -u https://drupal-target/FUZZ
+orunmila -help
+orunmila info -help
 ```
 
-The tool supports using specific database files ie
-```
-orunmila search -db programXYZ.db -tags nginx,soap,swift,api,xml
+The first command lists the global options and subcommands. For help with a
+single subcommand, put `-help` **after** its name.
+
+| Command | Purpose |
+| --- | --- |
+| `info` | Show the database name, version and description. |
+| `describe` | Set the database description. |
+| `add` | Add entries from the command line. |
+| `import` | Read entries from text files. |
+| `search` | Look up entries in the database. |
+| `vacuum` | Rebuild the database file to reclaim unused space. |
+
+## Which database am I using?
+
+By default, Orunmila uses `orunmila.db` in the current working directory.
+Running from a different directory can therefore select a different file.
+Use the global `-db` option **before** the subcommand to select a file explicitly.
+
+For example, in a writable directory, create a small catalog, give it a
+description and verify which catalog is open:
+
+```sh
+orunmila -db books.db describe "Books to read"
+orunmila -db books.db info
 ```
 
-You can use Orunmila to import wordlists into your database with given set of tags. Existing words will have their tags updated to include old and new ones
-```
-orunmila import -db programXYZ.db -tags raft,directories,manual raft-medium-directories.txt
-```
-
-Add a new drupal entry you discovered from the command line (without file)
-```
-orunmila add -tags drupal,directory word1 word2
-```
+The output should include `[description]: Books to read`. If it does not,
+check the working directory and the path passed to `-db`. Use an absolute path
+when you want to access the same database from different directories.
