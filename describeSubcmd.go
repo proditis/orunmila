@@ -27,7 +27,7 @@ func describeSubcmd(args []string) {
 
 	describeCmd.Parse(args)
 
-	if len(args) < 1 {
+	if describeCmd.NArg() < 1 {
 		log.Errorln("please provide a description")
 		flag.Usage()
 		os.Exit(1)
@@ -38,17 +38,7 @@ func describeSubcmd(args []string) {
 	check(err)
 	defer db.Close()
 
-	tx, err := db.Begin()
-	check(err)
-
-	descStmt, err := tx.Prepare("INSERT OR REPLACE INTO sysconfig(name,val) values (?,?)")
-	check(err)
-	defer descStmt.Close()
-
-	desc := strings.TrimSpace(strings.Join(args, " "))
-	_, err = descStmt.Exec("description", desc)
-	check(err)
-
-	err = tx.Commit()
-	check(err)
+	config := systemConfig{db: db}
+	desc := strings.TrimSpace(strings.Join(describeCmd.Args(), " "))
+	check(config.setDescription(desc))
 }
