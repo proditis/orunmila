@@ -24,6 +24,7 @@ func vacuumSubcmd(args []string) {
 	// nothing to parse, just there to trigger the usage menu
 	vacuumCmd.Parse(args)
 
+	createDbFileifNotExists(*dbPtr)
 	dsn := fmt.Sprintf("file:%s?mode=rw", *dbPtr)
 	db, err := sql.Open("sqlite3", dsn)
 	check(err)

@@ -38,6 +38,7 @@ func addSubcmd(args []string) {
 
 	log.Infoln("[addSubcmd] Adding the given words:", addCmd.Args())
 
+	createDbFileifNotExists(*dbPtr)
 	dsn := fmt.Sprintf("file:%s?mode=rw", *dbPtr)
 	db, err := sql.Open("sqlite3", dsn)
 	check(err)
