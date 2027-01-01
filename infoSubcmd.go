@@ -4,8 +4,7 @@ import (
 	"database/sql"
 	"flag"
 	"fmt"
-
-	log "github.com/sirupsen/logrus"
+	"os"
 )
 
 // parse args of the info subcommand and exec it
@@ -30,19 +29,6 @@ func infoSubcmd(args []string) {
 	check(err)
 	defer db.Close()
 
-	rows, err := db.Query("SELECT * FROM sysconfig")
-	check(err)
-	defer rows.Close()
-
-	for rows.Next() {
-		var name string
-		var val string
-		err = rows.Scan(&name, &val)
-		if err != nil {
-			log.Fatal(err)
-		}
-		fmt.Printf("[%s]: %s\n", name, val)
-	}
-	err = rows.Err()
-	check(err)
+	config := systemConfig{db: db}
+	check(config.printInfo(os.Stdout))
 }
